@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albanian voice agent case study</title>
+<meta name="claude:search" content="A one-page engineering case study of an Albanian-language AI phone agent running on real phone lines. It shows the call path as a metro-style line diagram, the headline results, four measured experiments with bar comparisons, and what did not work. Also known as a project write-up or portfolio page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#e9edf2);--soft:light-dark(#5b6168,#9aa3ad);--rule:light-dark(#e3e5e8,#262c34);--panel:light-dark(#f4f5f7,#151a21);--red:#e6261f;--blue:light-dark(#0a5cff,#5c93ff);--amber:#ffb400;--green:#00a05a;--grey:light-dark(#c9cdd2,#3a424d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);max-width:20ch}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:20px}
+h3{font-size:22px;line-height:1.2;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--blue)}
+.by{color:var(--soft);margin:14px 0 6px}
+.lead{font-size:19px;margin-top:14px}
+.scroll{overflow-x:auto}
+figure{margin:26px 0 0}
+svg.map{display:block;width:100%;min-width:720px;height:auto;color:var(--ink)}
+figcaption{color:var(--soft);font-size:15px;margin-top:8px;max-width:80ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:18px 28px;margin-top:30px;padding-top:22px;border-top:3px solid var(--ink)}
+.figs b{display:block;font-size:clamp(30px,3.6vw,42px);font-weight:800;line-height:1.05}
+.figs span{color:var(--soft);font-size:15px}
+.alt{background:var(--panel)}
+.find{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px 48px;padding:30px 0;border-top:1px solid var(--rule)}
+.find:first-of-type{border-top:0;padding-top:0}
+@media(max-width:760px){.find{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:8px}
+.bars{margin:2px 0 16px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.bar i{display:block;height:20px;border-radius:3px;background:var(--grey)}
+.bar.win i{background:var(--blue)}
+.bar.win{font-weight:600}
+.bar em{font-style:normal;font-weight:800;text-align:right;font-size:17px}
+.note{color:var(--soft);font-size:15px}
+ul.fail{list-style:none;padding:0;margin:0;display:grid;gap:0}
+ul.fail li{padding:16px 0 16px 30px;border-top:1px solid var(--rule);position:relative;max-width:90ch}
+ul.fail li::before{content:"";position:absolute;left:4px;top:25px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+ul.fail b{display:block}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 48px}
+.stack{color:var(--soft);font-size:15px;margin-top:18px}
+footer{border-top:3px solid var(--ink)}
+footer p{max-width:none}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>An AI phone agent that speaks Albanian, on real phone lines</h1>
+<p class="by">Ergi Aliko · AI engineer · case study, December 2026</p>
+<p class="lead">I lead the engineering of a voice agent that answers and makes phone calls in Albanian. It ran outbound sales for a water-filter business I co-own, and now runs demos of an after-hours booking line and taxi dispatch. Every choice below was measured on real calls.</p>
+
+<figure>
+<div class="scroll">
+<svg class="map" viewBox="0 0 1060 400" role="img" aria-label="One call's path: caller, local phone line, Asterisk server, LiveKit agent, Soniox speech-to-text, Gemini Live answering in voice. If Gemini fails or is silent for 4 seconds, the call continues on Claude Haiku with text-to-speech. After the call, the transcript and lead go to an LLM judge and a Telegram alert.">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="14">
+<path d="M490 120 L700 330 H1000" stroke="#00a05a"/>
+<path d="M630 120 L730 220 H1000" stroke="#ffb400"/>
+<path d="M70 120 H800" stroke="#e6261f"/>
+</g>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="5">
+<circle cx="70" cy="120" r="13"/><circle cx="210" cy="120" r="13"/><circle cx="350" cy="120" r="13"/>
+<circle cx="490" cy="120" r="13"/><circle cx="630" cy="120" r="13"/><circle cx="800" cy="120" r="13"/>
+<circle cx="1000" cy="220" r="13"/>
+<circle cx="760" cy="330" r="13"/><circle cx="880" cy="330" r="13"/><circle cx="1000" cy="330" r="13"/>
+</g>
+<g fill="currentColor" font-family="Figtree,system-ui,sans-serif" text-anchor="middle">
+<g font-size="20" font-weight="800">
+<text x="70" y="62">Caller</text><text x="210" y="62">Phone line</text><text x="350" y="62">Asterisk</text>
+<text x="490" y="62">LiveKit</text><text x="630" y="62">Soniox</text><text x="800" y="62">Gemini Live</text>
+<text x="1018" y="258" text-anchor="end">Claude Haiku</text>
+<text x="760" y="370">Transcript</text><text x="880" y="370">LLM judge</text><text x="1000" y="370">Telegram</text>
+</g>
+<g font-size="16" opacity=".72">
+<text x="70" y="88">any phone</text><text x="210" y="88">local number</text><text x="350" y="88">my server</text>
+<text x="490" y="88">the agent</text><text x="630" y="88">hears Albanian</text><text x="800" y="88">answers in voice</text>
+<text x="1018" y="280" text-anchor="end">+ text-to-speech</text>
+<text x="760" y="392">and lead</text><text x="880" y="392">checks the lead</text><text x="1000" y="392">to the owner</text>
+<text x="830" y="125" text-anchor="start">voice back</text>
+<text x="744" y="206" text-anchor="start">Gemini error or 4 s silent</text>
+<text x="600" y="300" text-anchor="end">after the call</text>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>One call's path. Red is every call. Amber is the fallback: if Gemini fails or goes silent for 4 s, the rest of the call runs on Claude Haiku, and I get an alert. Green runs after the call ends.</figcaption>
+</figure>
+
+<div class="figs">
+<div><b>9,794</b><span>outbound dials, up to 918 a day on 3 lines</span></div>
+<div><b>171</b><span>leads from those calls</span></div>
+<div><b>~1 s</b><span>reply time on live calls</span></div>
+<div><b>$0.15</b><span>per answered call</span></div>
+</div>
+</div>
+</header>
+
+<section class="band alt" id="measured">
+<div class="wrap">
+<h2>Four things I measured</h2>
+
+<div class="find">
+<div>
+<span class="tag">Hearing</span>
+<h3>An audio model re-hearing each line cut word errors by a third</h3>
+<p>Speech-to-text is the weakest part of an Albanian voice agent. I typed what callers really said on 120 lines from 28 real calls. Then I had Gemini listen to each clip again, with the line Soniox heard and the call so far.</p>
+</div>
+<div>
+<div class="bars" role="img" aria-label="Word error rate on 67 held-out lines: Soniox on the live call 21.5 percent, Gemini re-hearing 14.5 percent.">
+<div class="bar"><span>Soniox, live call</span><i style="width:100%"></i><em>21.5%</em></div>
+<div class="bar win"><span>Gemini re-hearing</span><i style="width:67%"></i><em>14.5%</em></div>
+</div>
+<p class="note">Word error rate, lower is better. Tuned on half the calls, scored on the other 67 lines: 18 lines fixed, 5 broken (sign test p = 0.01). I re-checked every disputed line blind, without knowing which system wrote which version: half of my first labels changed, because I had typed them with the speech-to-text output in view. It takes 4.4 s per line, so it runs after the call, not live.</p>
+</div>
+</div>
+
+<div class="find">
+<div>
+<span class="tag">Lead review</span>
+<h3>An LLM judge agrees with human lead review 91% of the time</h3>
+<p>After a calling day, Claude reviews each lead: a real lead, a weak one, or not a lead, and which rule the agent broke. I checked it against human labels on 182 real leads.</p>
+</div>
+<div>
+<div class="bars" role="img" aria-label="Agreement beyond chance, Cohen's kappa: 0.16 against the first labels, 0.73 against corrected labels.">
+<div class="bar"><span>First labels</span><i style="width:22%"></i><em>κ 0.16</em></div>
+<div class="bar win"><span>Corrected labels</span><i style="width:100%"></i><em>κ 0.73</em></div>
+</div>
+<p class="note">κ (kappa) is agreement after removing lucky guesses. The first score was 79% agreement, but κ 0.16: 94% of leads were marked "kept", so agreeing was easy. Re-checking the 39 disagreements showed many "leads" were really refusals. Against the corrected labels: 91% agreement, κ 0.73, and it caught 23 bad leads that review had missed.</p>
+</div>
+</div>
+
+<div class="find">
+<div>
+<span class="tag">Retrieval</span>
+<h3>Hybrid search found the right fact in the top 3 for 92% of real questions</h3>
+<p>I tested retrieval over the product knowledge base on 48 questions real callers asked: pgvector plus full-text search, merged by rank fusion, written as a tool the voice model can call.</p>
+</div>
+<div>
+<div class="bars" role="img" aria-label="Hit at 3 on 48 caller questions: hybrid before dropping common words 79 percent, vector search alone 88 percent, hybrid 92 percent.">
+<div class="bar"><span>Hybrid, all words</span><i style="width:79%"></i><em>79%</em></div>
+<div class="bar"><span>Vector search only</span><i style="width:88%"></i><em>88%</em></div>
+<div class="bar win"><span>Hybrid</span><i style="width:92%"></i><em>92%</em></div>
+</div>
+<p class="note">Right fact in the top 3 (MRR 0.84). Keyword ranking hurt until very common words were dropped. The embedding call takes 360 ms at p50, so while the facts fit in the prompt, they stay there: tested offline, not live yet.</p>
+</div>
+</div>
+
+<div class="find">
+<div>
+<span class="tag">Architecture</span>
+<h3>A hybrid of speech-to-text and Gemini Live, with a Claude fallback</h3>
+<p>I compared three speech-to-speech setups (OpenAI Realtime, Gemini Live, and Soniox feeding Gemini Live) against a classic speech-to-text → LLM → speech chain. I shipped the hybrid: Soniox hears, Gemini Live answers in voice.</p>
+</div>
+<div>
+<p>If Gemini errors or stays silent for 4 s, the rest of the call moves to Claude Haiku with text-to-speech, and every fallback sends an alert. The hybrid costs about 1.75× the chain.</p>
+<p>The end-of-turn wait adapts to the caller: it waits longer when their words stop mid-thought, and for the rest of the call once they have cut a reply short.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="failed">
+<div class="wrap">
+<h2>What did not work</h2>
+<ul class="fail">
+<li><b>Long prompts broke the accent.</b> With a 4,300-word prompt, the speech model's Albanian accent fell apart; at 350 words it was fine. That engine got its own short script.</li>
+<li><b>Correcting transcripts from text alone.</b> Claude Haiku and Sonnet, given the call so far, either changed nothing or broke right lines. The misheard lines still read as normal Albanian, so the error can only be heard, not read.</li>
+<li><b>Tuning speech-to-text settings.</b> Model versions, word lists and context moved word errors by less than two points. Azure, on the same clips, was far worse (75%).</li>
+<li><b>A newer, smaller model was not faster.</b> Claude Haiku 5.5 replied no faster than Haiku 4.5 in this agent, and used more words.</li>
+</ul>
+</div>
+</section>
+
+<section class="band alt" id="built">
+<div class="wrap">
+<h2>How it is built and kept working</h2>
+<div class="cols">
+<p><b>One core, one file per business.</b> Each business is a config file on a shared core and runs as its own always-on worker: outbound sales, plus demos of an after-hours booking line and taxi dispatch. Guardrails block abusive repeat callers, keep a do-not-call list and separate test calls from live ones. I open-sourced the refusal guardrails as <a href="https://github.com/ErgiIT/agent-refusal-guard">agent-refusal-guard</a>, with its replay harness.</p>
+<p><b>Every live failure becomes a test.</b> 73 replay cases from real failures, 5 runs each, after every prompt change. 759 smoke checks gate each deploy. The phone side runs on my own Asterisk server with local numbers.</p>
+</div>
+<p class="stack">Python · LiveKit Agents · Soniox speech-to-text · Gemini Live · Claude Haiku 4.5 · Asterisk · PostgreSQL + pgvector · Telegram bots. Built with a small team since November 2026.</p>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Ergi Aliko</b> · AI engineer, Tirana · <a href="https://linkedin.com/in/ergi-aliko-611a5b1a1">LinkedIn</a> · <a href="https://github.com/ErgiIT">GitHub</a></p>
+<p class="note">Public code: <a href="https://github.com/ErgiIT/agent-refusal-guard">agent-refusal-guard</a>, the agent's refusal detection and replay harness, and <a href="https://github.com/ErgiIT/albanian-stt-eval">albanian-stt-eval</a>, the scoring and blind re-listen tools behind the hearing test. The rest of the agent and all call data are private; I'm happy to walk through them in a call.</p>
+</div>
+</footer>
+
+</body>
+</html>
