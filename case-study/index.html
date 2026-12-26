@@ -63,7 +63,7 @@ footer p{max-width:none}
 
 <figure>
 <div class="scroll">
-<svg class="map" viewBox="0 0 1060 400" role="img" aria-label="One call's path: caller, local phone line, Asterisk server, LiveKit agent, Soniox speech-to-text, Gemini Live answering in voice. If Gemini fails or is silent for 4 seconds, the call continues on Claude Haiku with text-to-speech. After the call, the transcript and lead go to an LLM judge and a Telegram alert.">
+<svg class="map" viewBox="0 0 1060 400" role="img" aria-label="One call's path: caller, local phone line, Asterisk server, LiveKit agent, Soniox speech-to-text, Gemini Live answering in voice. If Gemini fails or is silent for 4 seconds, the call continues on Claude Haiku with text-to-speech. After the call, the transcript and lead are saved and the owner gets a Telegram alert. An LLM judge of the leads is tested offline, not live.">
 <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="14">
 <path d="M490 120 L700 330 H1000" stroke="#00a05a"/>
 <path d="M630 120 L730 220 H1000" stroke="#ffb400"/>
@@ -86,7 +86,7 @@ footer p{max-width:none}
 <text x="70" y="88">any phone</text><text x="210" y="88">local number</text><text x="350" y="88">my server</text>
 <text x="490" y="88">the agent</text><text x="630" y="88">hears Albanian</text><text x="800" y="88">answers in voice</text>
 <text x="1018" y="280" text-anchor="end">+ text-to-speech</text>
-<text x="760" y="392">and lead</text><text x="880" y="392">checks the lead</text><text x="1000" y="392">to the owner</text>
+<text x="760" y="392">and lead</text><text x="880" y="392">offline test</text><text x="1000" y="392">to the owner</text>
 <text x="830" y="125" text-anchor="start">voice back</text>
 <text x="744" y="206" text-anchor="start">Gemini error or 4 s silent</text>
 <text x="600" y="300" text-anchor="end">after the call</text>
@@ -94,14 +94,14 @@ footer p{max-width:none}
 </g>
 </svg>
 </div>
-<figcaption>One call's path. Red is every call. Amber is the fallback: if Gemini fails or goes silent for 4 s, the rest of the call runs on Claude Haiku, and I get an alert. Green runs after the call ends.</figcaption>
+<figcaption>One call's path. Red is every call. Amber is the fallback: if Gemini fails or goes silent for 4 s, the rest of the call runs on Claude Haiku, and I get an alert. Green runs after the call ends; the LLM judge is an offline test, not part of the live path yet.</figcaption>
 </figure>
 
 <div class="figs">
-<div><b>9,794</b><span>outbound dials, up to 918 a day on 3 lines</span></div>
-<div><b>171</b><span>leads from those calls</span></div>
-<div><b>~1 s</b><span>reply time on live calls</span></div>
-<div><b>$0.15</b><span>per answered call</span></div>
+<div><b>9,794</b><span>outbound dials, up to 1,943 a day on 3 lines</span></div>
+<div><b>148</b><span>leads after review, from 171 logged</span></div>
+<div><b>1.3 s</b><span>median reply time over 1,700 live calls</span></div>
+<div><b>~$0.15</b><span>per answered call, phone line included</span></div>
 </div>
 </div>
 </header>
@@ -129,14 +129,14 @@ footer p{max-width:none}
 <div>
 <span class="tag">Lead review</span>
 <h3>An LLM judge agrees with human lead review 91% of the time</h3>
-<p>After a calling day, Claude reviews each lead: a real lead, a weak one, or not a lead, and which rule the agent broke. I checked it against human labels on 182 real leads.</p>
+<p>I built a script where Claude reviews each lead: a real lead, a weak one, or not a lead, and which rule the agent broke. It runs offline, not in the live system yet. I checked it against human labels on 182 real leads.</p>
 </div>
 <div>
 <div class="bars" role="img" aria-label="Agreement beyond chance, Cohen's kappa: 0.16 against the first labels, 0.73 against corrected labels.">
 <div class="bar"><span>First labels</span><i style="width:22%"></i><em>κ 0.16</em></div>
 <div class="bar win"><span>Corrected labels</span><i style="width:100%"></i><em>κ 0.73</em></div>
 </div>
-<p class="note">κ (kappa) is agreement after removing lucky guesses. The first score was 79% agreement, but κ 0.16: 94% of leads were marked "kept", so agreeing was easy. Re-checking the 39 disagreements showed many "leads" were really refusals. Against the corrected labels: 91% agreement, κ 0.73, and it caught 23 bad leads that review had missed.</p>
+<p class="note">κ (kappa) is agreement after removing lucky guesses. The first score was 79% agreement, but κ 0.16: 94% of leads were marked "kept", so agreeing was easy. Re-checking the 39 disagreements showed many "leads" were really refusals. Against the corrected labels: 91% agreement, κ 0.73. It caught 29 of the 34 bad leads, 23 of them missed by the first review, with 11 false alarms. Only those 39 calls were re-checked.</p>
 </div>
 </div>
 
@@ -163,7 +163,7 @@ footer p{max-width:none}
 <p>I compared three speech-to-speech setups (OpenAI Realtime, Gemini Live, and Soniox feeding Gemini Live) against a classic speech-to-text → LLM → speech chain. I shipped the hybrid: Soniox hears, Gemini Live answers in voice.</p>
 </div>
 <div>
-<p>If Gemini errors or stays silent for 4 s, the rest of the call moves to Claude Haiku with text-to-speech, and every fallback sends an alert. The hybrid costs about 1.75× the chain.</p>
+<p>If Gemini errors or stays silent for 4 s, the rest of the call moves to Claude Haiku with text-to-speech, and every fallback sends an alert. That happened on 0.6% of outbound calls. The better voice costs more: roughly 2–3× the chain per minute.</p>
 <p>The end-of-turn wait adapts to the caller: it waits longer when their words stop mid-thought, and for the rest of the call once they have cut a reply short.</p>
 </div>
 </div>
@@ -174,7 +174,7 @@ footer p{max-width:none}
 <div class="wrap">
 <h2>What did not work</h2>
 <ul class="fail">
-<li><b>Long prompts broke the accent.</b> With a 4,300-word prompt, the speech model's Albanian accent fell apart; at 350 words it was fine. That engine got its own short script.</li>
+<li><b>Long prompts broke the accent.</b> On test calls where one speech model did everything, a 4,300-word prompt made the Albanian accent fall apart; at about 330 words it sounded right. I judged this by ear, on a few calls. That engine got its own short script.</li>
 <li><b>Correcting transcripts from text alone.</b> Claude Haiku and Sonnet, given the call so far, either changed nothing or broke right lines. The misheard lines still read as normal Albanian, so the error can only be heard, not read.</li>
 <li><b>Tuning speech-to-text settings.</b> Model versions, word lists and context moved word errors by less than two points. Azure, on the same clips, was far worse (75%).</li>
 <li><b>A newer, smaller model was not faster.</b> Claude Haiku 5.5 replied no faster than Haiku 4.5 in this agent, and used more words.</li>
@@ -187,7 +187,7 @@ footer p{max-width:none}
 <h2>How it is built and kept working</h2>
 <div class="cols">
 <p><b>One core, one file per business.</b> Each business is a config file on a shared core and runs as its own always-on worker: outbound sales, plus demos of an after-hours booking line and taxi dispatch. Guardrails block abusive repeat callers, keep a do-not-call list and separate test calls from live ones. I open-sourced the refusal guardrails as <a href="https://github.com/ErgiIT/agent-refusal-guard">agent-refusal-guard</a>, with its replay harness.</p>
-<p><b>Every live failure becomes a test.</b> 73 replay cases from real failures, 5 runs each, after every prompt change. 759 smoke checks gate each deploy. The phone side runs on my own Asterisk server with local numbers.</p>
+<p><b>Every live failure becomes a test.</b> 73 replay cases for the sales line, 5 runs each, after a prompt change. More than 850 smoke checks gate each deploy. The phone side runs on my own Asterisk server with local numbers.</p>
 </div>
 <p class="stack">Python · LiveKit Agents · Soniox speech-to-text · Gemini Live · Claude Haiku 4.5 · Asterisk · PostgreSQL + pgvector · Telegram bots. Built with a small team since November 2026.</p>
 </div>
